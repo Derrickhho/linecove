@@ -35,8 +35,8 @@
   --enter-dur: 400ms;
   --enter-stagger: 50ms;
   --enter-distance: 16px;
-  --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --enter-panel-dur: 600ms;
+  --enter-ease: ease;
+  --enter-panel-dur: 700ms;
 }
 
 * { box-sizing: border-box; }

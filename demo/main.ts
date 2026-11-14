@@ -24,14 +24,13 @@ const colorToggle = document.querySelector<HTMLButtonElement>("#color-toggle");
 const colorSwatch = document.querySelector<HTMLElement>("#color-swatch");
 const colorList = document.querySelector<HTMLElement>("#color-list");
 const colorOptions = Array.from(document.querySelectorAll<HTMLElement>("#color-list [data-color]"));
-const badgeFill = document.querySelector<SVGPathElement>("#badge-fill");
 const tabIndicator = document.querySelector<HTMLElement>("#tab-indicator");
 
 if (
   !before || !after || !play || !tabCode || !tabText ||
   !stage || !code || !poem || !radiusIconPath ||
   !settings || !settingsToggle || !radiusList ||
-  !colorToggle || !colorSwatch || !colorList || !badgeFill || !tabIndicator
+  !colorToggle || !colorSwatch || !colorList || !tabIndicator
 ) {
   throw new Error("Demo markup is missing an expected element.");
 }
@@ -428,7 +427,6 @@ let selectedSwatch = colorSwatch.style.background;
 function applyColor(next: string, label: string, swatch: string): void {
   selectedSwatch = swatch;
   colorSwatch!.style.background = swatch;
-  badgeFill!.setAttribute("fill", next);
   colorToggle!.setAttribute("aria-label", `Highlight color: ${label}`);
   beforeMark.setStyle({ color: next });
   afterMark.setStyle({ color: next });
@@ -572,15 +570,16 @@ function playEnter(): void {
     revealCompare();
     return;
   }
-  const items = main.querySelectorAll<HTMLElement>(".t-enter-item");
+  const items = Array.from(main.querySelectorAll<HTMLElement>(".t-enter-item"))
+    .filter((item) => item.getClientRects().length > 0);
   items.forEach((item, index) => item.style.setProperty("--enter-index", String(index)));
-  const panel = main.querySelector<HTMLElement>(".panel.t-enter-item");
+  const panel = items.find((item) => item.classList.contains("panel"));
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   if (panel && !reduce) {
     const styles = getComputedStyle(document.documentElement);
-    const stagger = parseFloat(styles.getPropertyValue("--enter-stagger")) || 72;
-    const panelIndex = Number(panel.style.getPropertyValue("--enter-index") || 0);
+    const stagger = parseFloat(styles.getPropertyValue("--enter-stagger")) || 50;
+    const panelIndex = items.indexOf(panel);
     // Start painting once the panel has begun to show, not after it finishes.
     const wait = panelIndex * stagger + 120;
     window.setTimeout(revealCompare, wait);

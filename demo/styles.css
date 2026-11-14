@@ -32,15 +32,11 @@
   --icon-swap-start-scale: 0.25;
   --icon-swap-ease: ease-in-out;
   --scroll-edge-fade: 56px;
-  --enter-dur: 520ms;
-  --enter-stagger: 72ms;
-  --enter-distance: 10px;
-  --enter-blur: 3px;
+  --enter-dur: 400ms;
+  --enter-stagger: 50ms;
+  --enter-distance: 16px;
   --enter-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --enter-panel-dur: 780ms;
-  --enter-panel-distance: 6px;
-  --enter-panel-blur: 4px;
-  --enter-panel-ease: cubic-bezier(0.19, 1, 0.22, 1);
+  --enter-panel-dur: 600ms;
 }
 
 * { box-sizing: border-box; }
@@ -104,33 +100,25 @@ main {
 .t-enter-item {
   opacity: 0;
   transform: translateY(var(--enter-distance));
-  filter: blur(var(--enter-blur));
   transition:
     opacity var(--enter-dur) var(--enter-ease),
-    transform var(--enter-dur) var(--enter-ease),
-    filter var(--enter-dur) var(--enter-ease);
+    transform var(--enter-dur) var(--enter-ease);
   transition-delay: calc(var(--enter-index, 0) * var(--enter-stagger));
-  will-change: transform, opacity, filter;
 }
 
 main.t-enter.is-shown .t-enter-item {
   opacity: 1;
   transform: translateY(0);
-  filter: blur(0);
 }
 
 .t-enter-item--panel {
   --enter-dur: var(--enter-panel-dur);
-  --enter-distance: var(--enter-panel-distance);
-  --enter-blur: var(--enter-panel-blur);
-  --enter-ease: var(--enter-panel-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .t-enter-item {
     opacity: 1 !important;
     transform: none !important;
-    filter: none !important;
     transition: none !important;
   }
 }
@@ -140,13 +128,6 @@ main.t-enter.is-shown .t-enter-item {
   align-items: center;
   justify-content: space-between;
   margin: 0 0 48px;
-}
-
-.badge {
-  display: block;
-  width: 32px;
-  height: auto;
-  margin: 0;
 }
 
 .title,

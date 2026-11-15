@@ -210,49 +210,6 @@ function selectCompareSample(): void {
   mirrorSelection();
 }
 
-function paintCompareSample(durationMs = 280): void {
-  const selection = document.getSelection();
-  const beforeRoot = contentRoot(before!);
-  const afterRoot = contentRoot(after!);
-  if (!selection || !beforeRoot || !afterRoot) return;
-
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || durationMs <= 0) {
-    selectCompareSample();
-    return;
-  }
-
-  const full = beforeRoot.textContent?.length ?? 0;
-  if (full === 0) {
-    selectCompareSample();
-    return;
-  }
-
-  const start = performance.now();
-  const easeOut = (t: number): number => 1 - (1 - t) ** 3;
-
-  const frame = (now: number): void => {
-    const t = Math.min(1, (now - start) / durationMs);
-    const end = Math.max(1, Math.round(full * easeOut(t)));
-    const live = rangeFromOffsets(beforeRoot, 0, end);
-    if (live) {
-      selection.removeAllRanges();
-      selection.addRange(live);
-    }
-    const left = rangeFromOffsets(beforeRoot, 0, end);
-    const right = rangeFromOffsets(afterRoot, 0, end);
-    beforeMark.setRanges(left ? [left] : []);
-    afterMark.setRanges(right ? [right] : []);
-    if (t < 1) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    selectCompareSample();
-  };
-
-  requestAnimationFrame(frame);
-}
-
 function selectSample(): void {
   const selection = document.getSelection();
   if (!selection) return;
@@ -495,6 +452,23 @@ document.addEventListener("click", (event) => {
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeAllMenus();
 });
+
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function toggleTheme(): void {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
+  root.dataset.theme = dark ? "light" : "dark";
+}
+
+window.addEventListener("keydown", (event) => {
+  if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
+  if (event.key !== "\\" && event.code !== "Backslash") return;
+  const target = event.target;
+  if (target instanceof HTMLElement && (target.isContentEditable || target.tagName === "INPUT" || target.tagName === "TEXTAREA")) return;
+  event.preventDefault();
+  toggleTheme();
+});
 document.addEventListener("selectionchange", mirrorSelection);
 window.addEventListener("resize", () => placeTabIndicator(false));
 
@@ -561,7 +535,22 @@ function revealCompare(): void {
   if (revealReady) return;
   revealReady = true;
   if (!play!.hidden) return;
-  paintCompareSample(280);
+  // Mark the panes directly instead of selecting: a live selection would also
+  // be painted by the page overlay, which isn't part of the panel's fade-in.
+  const beforeRoot = contentRoot(before!);
+  const afterRoot = contentRoot(after!);
+  if (!beforeRoot || !afterRoot) return;
+  const left = document.createRange();
+  left.selectNodeContents(beforeRoot);
+  const right = document.createRange();
+  right.selectNodeContents(afterRoot);
+  beforeMark.setRanges([left]);
+  afterMark.setRanges([right]);
+  // Web fonts can swap in after this and change line widths without resizing anything.
+  document.fonts.ready.then(() => {
+    beforeMark.refresh();
+    afterMark.refresh();
+  });
 }
 
 function playEnter(): void {
@@ -573,19 +562,7 @@ function playEnter(): void {
   const items = Array.from(main.querySelectorAll<HTMLElement>(".t-enter-item"))
     .filter((item) => item.getClientRects().length > 0);
   items.forEach((item, index) => item.style.setProperty("--enter-index", String(index)));
-  const panel = items.find((item) => item.classList.contains("panel"));
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  if (panel && !reduce) {
-    const styles = getComputedStyle(document.documentElement);
-    const stagger = parseFloat(styles.getPropertyValue("--enter-stagger")) || 50;
-    const panelIndex = items.indexOf(panel);
-    // Start painting once the panel has begun to show, not after it finishes.
-    const wait = panelIndex * stagger + 120;
-    window.setTimeout(revealCompare, wait);
-  } else {
-    revealCompare();
-  }
+  revealCompare();
 
   requestAnimationFrame(() => {
     requestAnimationFrame(() => main.classList.add("is-shown"));

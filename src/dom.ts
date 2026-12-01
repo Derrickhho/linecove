@@ -187,6 +187,13 @@ function bindFrame(
   };
 }
 
+/**
+ * Hide the native selection paint inside `container`. Without `!important`, a
+ * page ::selection rule more specific than this one wins and paints square
+ * corners over the rounded shape.
+ * Text color is left to the page: `color: inherit` follows the parent's
+ * highlight in Chrome and Safari but the element itself in Firefox.
+ */
 function mountHighlightRoot(container: HTMLElement): HTMLStyleElement {
   const doc = container.ownerDocument;
   const token = `rh-${Math.random().toString(36).slice(2, 8)}`;
@@ -194,7 +201,7 @@ function mountHighlightRoot(container: HTMLElement): HTMLStyleElement {
   const root = `[data-rounded-highlight="${token}"]`;
   const styleEl = doc.createElement("style");
   styleEl.textContent =
-    `${root}::selection,${root} *::selection,${root}::-webkit-selection,${root} *::-webkit-selection{background-color:transparent;color:inherit;}`;
+    `${root}::selection,${root} *::selection,${root}::-webkit-selection,${root} *::-webkit-selection{background-color:transparent !important;}`;
   doc.head.append(styleEl);
   return styleEl;
 }

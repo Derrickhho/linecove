@@ -43,9 +43,23 @@ for (const pane of [before, after]) {
   }
 }
 
-const defaultHighlightColor = "rgba(35, 164, 255, 0.3)";
-const highlightStyle = { radius: 6, paddingInline: 1, color: defaultHighlightColor };
-const beforeMark = attachMarker(before, [], { radius: 0, paddingInline: 1, color: defaultHighlightColor });
+const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+
+function isDark(): boolean {
+  const theme = document.documentElement.dataset.theme;
+  return theme ? theme === "dark" : systemDark.matches;
+}
+
+let selectedColorOption = colorOptions.find((option) => option.getAttribute("aria-selected") === "true") ?? colorOptions[0];
+
+// Dark fills must keep the gray #8f8f8f code tokens at 4.5:1 contrast or better.
+function highlightColor(): string | undefined {
+  const { color, colorDark } = selectedColorOption.dataset;
+  return (isDark() && colorDark) || color;
+}
+
+const highlightStyle = { radius: 6, paddingInline: 1, color: highlightColor() };
+const beforeMark = attachMarker(before, [], { radius: 0, paddingInline: 1, color: highlightStyle.color });
 const afterMark = attachMarker(after, [], highlightStyle);
 
 for (const snippet of document.querySelectorAll<HTMLElement>(".snippet")) {
@@ -381,15 +395,21 @@ function applyRadius(next: number): void {
 
 let selectedSwatch = colorSwatch.style.background;
 
-function applyColor(next: string, label: string, swatch: string): void {
+function paintHighlightColor(): void {
+  const color = highlightColor();
+  beforeMark.setStyle({ color });
+  afterMark.setStyle({ color });
+  for (const live of lives) live.setStyle({ color });
+}
+
+function applyColor(next: HTMLElement, label: string, swatch: string): void {
+  selectedColorOption = next;
   selectedSwatch = swatch;
   colorSwatch!.style.background = swatch;
   colorToggle!.setAttribute("aria-label", `Highlight color: ${label}`);
-  beforeMark.setStyle({ color: next });
-  afterMark.setStyle({ color: next });
-  for (const live of lives) live.setStyle({ color: next });
+  paintHighlightColor();
   for (const option of colorOptions) {
-    option.setAttribute("aria-selected", String(option.dataset.color === next));
+    option.setAttribute("aria-selected", String(option === next));
   }
   closeAllMenus();
 }
@@ -433,10 +453,11 @@ for (const option of radiusOptions) {
 radiusList.addEventListener("mouseleave", () => animateRadiusIcon(selectedRadiusIconR));
 for (const option of colorOptions) {
   option.addEventListener("click", () => {
-    const next = option.dataset.color;
+    const color = option.dataset.color;
+    if (!color) return;
     const label = option.dataset.label ?? "Color";
-    const swatch = option.querySelector<HTMLElement>(".color-swatch")?.style.background || next;
-    if (next) applyColor(next, label, swatch);
+    const swatch = option.querySelector<HTMLElement>(".color-swatch")?.style.background || color;
+    applyColor(option, label, swatch);
   });
   option.addEventListener("mouseenter", () => {
     const swatch = option.querySelector<HTMLElement>(".color-swatch")?.style.background;
@@ -453,14 +474,12 @@ document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeAllMenus();
 });
 
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-
 function toggleTheme(): void {
-  const root = document.documentElement;
-  const dark = root.dataset.theme ? root.dataset.theme === "dark" : systemDark.matches;
-  root.dataset.theme = dark ? "light" : "dark";
+  document.documentElement.dataset.theme = isDark() ? "light" : "dark";
+  paintHighlightColor();
 }
 
+systemDark.addEventListener("change", paintHighlightColor);
 window.addEventListener("keydown", (event) => {
   if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
   if (event.key !== "\\" && event.code !== "Backslash") return;

@@ -324,12 +324,14 @@ function measureRanges(container: HTMLElement, ranges: Range[], paddingInline: n
   const offsetY = container.scrollTop - origin.top - (Number.parseFloat(computed.borderTopWidth) || 0);
   const boxes: LineBox[] = [];
   const lineHeights = new Map<Element, number>();
+  const selectable = new Map<Element, boolean>();
 
   for (const range of ranges) {
-    const texts = textNodesIn(range);
+    const covered = textNodesIn(range);
+    const texts = covered.filter((text) => isSelectable(text.parentElement, selectable));
     if (texts.length === 0) continue;
     const parent = texts[0].parentElement;
-    if (texts.every((text) => text.parentElement === parent)) {
+    if (texts.length === covered.length && texts.every((text) => text.parentElement === parent)) {
       appendRects(boxes, range, lineHeightOf(parent, lineHeights), offsetX, offsetY, paddingInline, ignore);
       continue;
     }
@@ -467,4 +469,28 @@ function lineHeightOf(element: Element | null, cache: Map<Element, number>): num
   const value = style.lineHeight === "normal" || !Number.isFinite(parsed) ? fontSize * 1.2 : parsed;
   cache.set(element, value);
   return value;
+}
+
+/**
+ * Whether the browser paints a selection on text in `element`: the nearest
+ * explicit user-select decides. Chrome inherits the computed value, Firefox
+ * does not, and Safari inherits only the -webkit- form, so a prefixed value
+ * counts as explicit where it differs from the parent's.
+ */
+function isSelectable(element: Element | null, cache: Map<Element, boolean>): boolean {
+  if (!element) return true;
+  const cached = cache.get(element);
+  if (cached !== undefined) return cached;
+
+  const style = getComputedStyle(element);
+  const parent = element.parentElement;
+  let value = style.userSelect;
+  if (!value || value === "auto") {
+    const prefixed = style.webkitUserSelect;
+    const inherited = parent ? getComputedStyle(parent).webkitUserSelect : undefined;
+    value = prefixed && prefixed !== "auto" && prefixed !== inherited ? prefixed : "";
+  }
+  const result = value ? value !== "none" : isSelectable(parent, cache);
+  cache.set(element, result);
+  return result;
 }

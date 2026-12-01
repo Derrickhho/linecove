@@ -2,7 +2,7 @@
 
 Multi-line text highlights with outer corners and inward steps. The fill defaults to the system text selection color.
 
-The browser selection stays in place, so copy and paste still work. Inside the attached element, the native highlight paint is hidden with `!important` and this library draws the rounded shape instead, so a page's own `::selection` background color cannot paint square corners over it. A `::selection` text color still applies.
+The browser selection stays in place, so copy and paste still work. Inside the attached element, the native highlight paint is hidden with `!important` and this library draws the rounded shape instead, so a page's own `::selection` background color cannot paint square corners over it. A `::selection` text color still applies. Like the native highlight, the rounded shape skips text marked `user-select: none`, even when a selection spans it.
 
 ## Install
 

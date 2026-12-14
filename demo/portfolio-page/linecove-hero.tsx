@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, type SyntheticEvent, useLayoutEffect, useRef, useState } from "react"
+import { Fragment, useLayoutEffect, useRef, useState } from "react"
 import { lineBoxesToPath, type LineBox } from "linecove"
 import type { Act } from "../stageshow/kit/act"
 import type { Rect } from "../stageshow/kit/measure"
@@ -107,28 +107,9 @@ export function LinecoveHeroFrame({ className }: { className?: string }) {
 }
 
 export function LinecoveHero() {
-  const [paused, setPaused] = useState(false)
-  // The deck turns slides on clicks and on Space, so neither may reach it from here
-  const toggle = (e: SyntheticEvent) => {
-    e.stopPropagation()
-    setPaused((was) => !was)
-  }
   return (
-    <div
-      className="lc-hero"
-      role="button"
-      tabIndex={0}
-      aria-pressed={paused}
-      aria-label={paused ? "Play the Linecove demo" : "Pause the Linecove demo"}
-      onClick={toggle}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault()
-          toggle(e)
-        }
-      }}
-    >
-      <Stage width={WIDTH} height={HEIGHT} initial={initial} poster={poster} script={paused ? undefined : script} cursor={{ at: REST }} fill className="lc-stage">
+    <div className="lc-hero">
+      <Stage width={WIDTH} height={HEIGHT} initial={initial} poster={poster} script={script} cursor={{ at: REST }} fill className="lc-stage">
         {(s) => <Scene s={s} />}
       </Stage>
     </div>

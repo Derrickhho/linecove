@@ -1,8 +1,10 @@
 import githubLight from "@shikijs/themes/github-light-default";
+import react from "@vitejs/plugin-react";
 import { unified } from "unified";
 import rehypeParse from "rehype-parse";
 import rehypeStringify from "rehype-stringify";
 import { rehypePrettyCode } from "rehype-pretty-code";
+import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 
 const LIGHT = { strong: "#1a1a1a", soft: "#737373" };
@@ -53,7 +55,12 @@ function prettyCode(): Plugin {
 
 export default defineConfig({
   root: "demo",
-  plugins: [prettyCode()],
+  plugins: [react(), prettyCode()],
+  resolve: {
+    alias: {
+      linecove: fileURLToPath(new URL("./src/index.ts", import.meta.url)),
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

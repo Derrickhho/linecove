@@ -173,7 +173,12 @@ h2::after {
   letter-spacing: -0.00563rem;
 }
 
-.title + .stack {
+.title + .stack,
+.linecove-hero-slot + .stack {
+  margin-top: var(--header-gap);
+}
+
+.linecove-hero-slot {
   margin-top: var(--header-gap);
 }
 

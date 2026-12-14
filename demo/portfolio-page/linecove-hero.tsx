@@ -1,6 +1,6 @@
 "use client"
 
-import { Fragment, useLayoutEffect, useRef, useState } from "react"
+import { Fragment, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import { lineBoxesToPath, type LineBox } from "linecove"
 import type { Act } from "../stageshow/kit/act"
 import type { Rect } from "../stageshow/kit/measure"
@@ -34,7 +34,6 @@ const END = START + LINES.join("").length
 const WIDTH = 1100
 const HEIGHT = 460
 
-const COLOR = "#ADD6FF"
 const RADIUS = 6
 const MAX_RADIUS = 16
 const PADDING = 2
@@ -95,6 +94,23 @@ async function script(a: Act<S>) {
   await a.wait(900)
 }
 
+function subscribeToSiteTheme(onChange: () => void) {
+  const query = window.matchMedia("(prefers-color-scheme: dark)")
+  query.addEventListener("change", onChange)
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
+  return () => {
+    query.removeEventListener("change", onChange)
+    observer.disconnect()
+  }
+}
+
+function siteTheme(): "light" | "dark" {
+  const chosen = document.documentElement.dataset.theme
+  if (chosen === "light" || chosen === "dark") return chosen
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+}
+
 /** The portfolio frame: a 1100×460 slot the stage covers from the top left. */
 export function LinecoveHeroFrame({ className }: { className?: string }) {
   return (
@@ -107,9 +123,10 @@ export function LinecoveHeroFrame({ className }: { className?: string }) {
 }
 
 export function LinecoveHero() {
+  const theme = useSyncExternalStore(subscribeToSiteTheme, siteTheme, () => "light")
   return (
     <div className="lc-hero">
-      <Stage width={WIDTH} height={HEIGHT} initial={initial} poster={poster} script={script} cursor={{ at: REST }} fill className="lc-stage">
+      <Stage width={WIDTH} height={HEIGHT} initial={initial} poster={poster} script={script} theme={theme} cursor={{ at: REST }} fill className="lc-stage">
         {(s) => <Scene s={s} />}
       </Stage>
     </div>
@@ -147,7 +164,7 @@ function Scene({ s }: { s: S }) {
               </div>
               <div className="lc-text">
                 <svg className="lc-highlight" aria-hidden>
-                  <path d={lineBoxesToPath(boxes, { radius: s.radius })} fill={COLOR} />
+                  <path d={lineBoxesToPath(boxes, { radius: s.radius })} />
                 </svg>
                 <p ref={para} className="lc-para" data-target="para" data-cursor="ibeam">
                   {LEAD}

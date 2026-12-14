@@ -1,7 +1,12 @@
 .lc-stage .ss-stage {
-  --ss-canvas: #fff;
   overflow: hidden;
+  --ss-canvas: #fff;
   background: #f5f5f4;
+}
+
+.lc-stage .ss-stage[data-theme="dark"] {
+  --ss-canvas: #16161a;
+  background: #111113;
 }
 
 .lc-stage .lc-content {
@@ -52,6 +57,14 @@
   pointer-events: none;
 }
 
+.lc-stage .lc-highlight path {
+  fill: #add6ff;
+}
+
+.lc-stage .ss-stage[data-theme="dark"] .lc-highlight path {
+  fill: #264f78;
+}
+
 .lc-stage .lc-para {
   position: relative;
   margin: 0;
@@ -85,10 +98,14 @@
   justify-content: flex-start;
   min-height: 0;
   overflow: hidden;
-  /* Light --line. The frame fill stays light in both themes. */
   border: 1px solid #e5e5e5;
   border-radius: 12px;
   background: #f5f5f4;
+}
+
+.lc-hero:has(.ss-stage[data-theme="dark"]) {
+  border-color: #2a2a2a;
+  background: #111113;
 }
 
 .lc-hero > .lc-stage {

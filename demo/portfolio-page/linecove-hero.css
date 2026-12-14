@@ -85,6 +85,7 @@
   justify-content: flex-start;
   min-height: 0;
   overflow: hidden;
+  border: 1px solid #a3a3a3;
   border-radius: calc(18 * var(--px, 1px));
   background: #f5f5f4;
   cursor: pointer;

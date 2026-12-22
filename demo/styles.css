@@ -178,7 +178,7 @@ h2::after {
 }
 
 .linecove-hero-slot {
-  margin-bottom: var(--header-gap);
+  margin-bottom: 48px;
 }
 
 .lede a,

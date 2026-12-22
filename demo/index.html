@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f7f7f7" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fcfcfb" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0a0a0a" />
     <title>Linecove</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -172,15 +172,16 @@
         <h2 class="t-enter-item">Installation</h2>
         <div class="stack">
           <p class="t-enter-item">The package is ESM and includes TypeScript types. It has no runtime dependencies.</p>
-          <div class="snippet t-enter-item t-enter-item--panel">
+          <div class="snippet snippet--command t-enter-item t-enter-item--panel">
+            <svg class="prompt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m4 17 6-6-6-6M12 19h8" />
+            </svg>
             <pre class="install"><code class="language-bash">npm install linecove</code></pre>
-            <button type="button" class="copy t-icon-swap" data-state="a" aria-label="Copy code">
-              <svg class="t-icon copy-icon" data-icon="a" viewBox="0 0 16 16" aria-hidden="true">
-                <rect x="6" y="6" width="8" height="8" rx="1.25" fill="none" stroke="currentColor" stroke-width="1.4" />
-                <path d="M10 6V3.75c0-.69-.56-1.25-1.25-1.25h-5C3.06 2.5 2.5 3.06 2.5 3.75v5c0 .69.56 1.25 1.25 1.25H6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-              </svg>
-              <svg class="t-icon copied-icon" data-icon="b" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <button type="button" class="copy" aria-label="Copy code">
+              <span class="copy-label" aria-hidden="true">Copy to clipboard</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="8" width="14" height="14" rx="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
               </svg>
             </button>
           </div>
@@ -205,13 +206,11 @@ const highlight = attachLiveSelection(article, {
   radius: 6,
   paddingInline: 1,
 });</code></pre>
-            <button type="button" class="copy t-icon-swap" data-state="a" aria-label="Copy code">
-              <svg class="t-icon copy-icon" data-icon="a" viewBox="0 0 16 16" aria-hidden="true">
-                <rect x="6" y="6" width="8" height="8" rx="1.25" fill="none" stroke="currentColor" stroke-width="1.4" />
-                <path d="M10 6V3.75c0-.69-.56-1.25-1.25-1.25h-5C3.06 2.5 2.5 3.06 2.5 3.75v5c0 .69.56 1.25 1.25 1.25H6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" />
-              </svg>
-              <svg class="t-icon copied-icon" data-icon="b" viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            <button type="button" class="copy" aria-label="Copy code">
+              <span class="copy-label" aria-hidden="true">Copy to clipboard</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="8" y="8" width="14" height="14" rx="2" />
+                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
               </svg>
             </button>
           </div>

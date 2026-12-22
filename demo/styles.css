@@ -2,7 +2,7 @@
 
 :root {
   color-scheme: light dark;
-  --bg: light-dark(#f7f7f7, #0a0a0a);
+  --bg: light-dark(#fcfcfb, #0a0a0a);
   --surface: light-dark(#ffffff, #161616);
   --ink: light-dark(#454545, #c4c4c4);
   --strong: light-dark(#222222, #f2f2f2);
@@ -13,15 +13,20 @@
   --blue: #2563eb;
   --blue-hover: #1d4ed8;
   --selected: #007acc;
-  --code: light-dark(#222222, #e8e8e8);
+  --code: light-dark(#1f3a6e, #a9c1ee);
+  --code-bg: light-dark(#f5f5f4, #1a1a1a);
+  --code-bg-hover: light-dark(#eeedec, #222222);
+  --code-prompt: light-dark(#3a9a5b, #5fbf82);
+  --code-label: light-dark(rgba(0, 0, 0, 0.4), rgba(255, 255, 255, 0.55));
   --title: light-dark(#3f3f3f, #e0e0e0);
-  --rule: light-dark(#e0e0e0, #2a2a2a);
+  --rule: light-dark(rgba(0, 0, 0, 0.12), rgba(255, 255, 255, 0.16));
+  --squiggle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='6' viewBox='0 0 12 6'%3E%3Cpath d='M0 3 Q3 0.5 6 3 T12 3' fill='none' stroke='%23000' stroke-width='1.2'/%3E%3C/svg%3E");
   --underline: light-dark(#d4d4d4, #4a4a4a);
   --menu-icon: light-dark(#b0b0b0, #6b6b6b);
   --menu-icon-active: light-dark(#8a8a8a, #a3a3a3);
   --pane-label: light-dark(#9a9a9a, #8a8a8a);
   --menu-shadow: light-dark(rgba(0, 0, 0, 0.12), rgba(0, 0, 0, 0.5));
-  --header-gap: 1.5rem;
+  --header-gap: 1.75rem;
   --section-gap: 4.5rem;
   --tabs-dur: 250ms;
   --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -34,10 +39,6 @@
   --dropdown-pre-scale: 0.97;
   --dropdown-closing-scale: 0.99;
   --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --icon-swap-dur: 250ms;
-  --icon-swap-blur: 2px;
-  --icon-swap-start-scale: 0.25;
-  --icon-swap-ease: ease-in-out;
   --scroll-edge-fade: 56px;
   --enter-dur: 400ms;
   --enter-stagger: 50ms;
@@ -144,10 +145,11 @@ main.t-enter.is-shown .t-enter-item {
 h2 {
   display: flex;
   align-items: center;
+  gap: 12px;
   margin: 0;
   color: var(--title);
   font-size: 0.875rem;
-  font-weight: 500;
+  font-weight: 540;
   line-height: 1.25rem;
   letter-spacing: -0.00563rem;
 }
@@ -160,9 +162,10 @@ h2 {
 h2::after {
   content: "";
   flex: 1;
-  height: 1px;
-  margin-left: 0.5rem;
+  height: 6px;
   background: var(--rule);
+  -webkit-mask: var(--squiggle) repeat-x left center / 12px 6px;
+  mask: var(--squiggle) repeat-x left center / 12px 6px;
 }
 
 .lede {
@@ -581,9 +584,9 @@ label { display: flex; align-items: center; gap: 8px; }
 .example-code {
   margin: 0;
   font-family: "Geist Mono", ui-monospace, monospace;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.65;
+  font-size: 12px;
+  font-weight: 420;
+  line-height: 20px;
   color: var(--code);
   white-space: pre;
 }
@@ -599,9 +602,9 @@ pre code span[style*="--shiki-light"] {
 pre,
 code {
   font-family: "Geist Mono", ui-monospace, monospace;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.65;
+  font-size: 12px;
+  font-weight: 420;
+  line-height: 20px;
   color: var(--code);
   white-space: pre;
 }
@@ -632,98 +635,98 @@ code {
 }
 
 .section p code {
+  color: inherit;
   font-family: "Geist Mono", ui-monospace, monospace;
   font-size: 13px;
   font-weight: 400;
 }
 
+/* Code blocks, styled after the ones on deho.design's portfolio */
 .snippet {
+  --pad-block: 14px;
   position: relative;
+  border-radius: 9px;
+  background: var(--code-bg);
+  cursor: pointer;
 }
 
-.install,
-.usage {
+/* rehype-pretty-code turns each block's <pre> into a <figure>. */
+.snippet > figure {
   margin: 0;
-  padding: 14px 44px 14px 16px;
-  background: var(--surface);
-  border: 0.5px solid var(--line);
-  border-radius: 12px;
+  padding: var(--pad-block) 41px var(--pad-block) 14px;
   overflow: auto;
 }
 
-.install {
-  overflow: hidden;
+.snippet--command {
+  --pad-block: 10px;
 }
 
-.install pre,
-.install code {
-  white-space: nowrap;
+.snippet:hover,
+.snippet:hover .copy,
+.snippet:hover .copy-label {
+  background: var(--code-bg-hover);
 }
 
-.t-icon-swap {
-  position: relative;
-  display: inline-grid;
-}
-.t-icon-swap .t-icon {
-  grid-area: 1 / 1;
-  transition:
-    opacity   var(--icon-swap-dur) var(--icon-swap-ease),
-    filter    var(--icon-swap-dur) var(--icon-swap-ease),
-    transform var(--icon-swap-dur) var(--icon-swap-ease);
-  will-change: opacity, filter, transform;
-}
-.t-icon-swap[data-state="a"] .t-icon[data-icon="a"],
-.t-icon-swap[data-state="b"] .t-icon[data-icon="b"] {
-  opacity: 1;
-  filter: blur(0);
-  transform: scale(1);
-}
-.t-icon-swap[data-state="a"] .t-icon[data-icon="b"],
-.t-icon-swap[data-state="b"] .t-icon[data-icon="a"] {
-  opacity: 0;
-  filter: blur(var(--icon-swap-blur));
-  transform: scale(var(--icon-swap-start-scale));
+.snippet--command > figure {
+  padding-left: 42px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .t-icon-swap .t-icon { transition: none !important; }
+.prompt {
+  position: absolute;
+  top: 13px;
+  left: 14px;
+  width: 14px;
+  height: 14px;
+  color: var(--code-prompt);
 }
 
+/* Centered on the first line of code */
 .copy {
   position: absolute;
-  top: calc(14px + 0.5px + (13px * 1.65 - 26px) / 2);
-  right: calc(12px + (13px * 1.65 - 26px) / 2);
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  padding: 0;
+  top: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  height: calc(20px + 2 * var(--pad-block));
+  padding: 0 14px;
   border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: var(--quiet);
+  border-radius: 9px;
+  background: var(--code-bg);
+  color: var(--strong);
   cursor: pointer;
 }
 
 .copy svg {
-  width: 14px;
-  height: 14px;
+  flex: none;
+  width: 13px;
+  height: 13px;
 }
 
-.copy:hover,
-.copy:active,
-.copy[data-copied="true"] {
-  background: var(--fill);
-  color: var(--strong);
+/* Its background covers any code it sits over on a narrow screen. */
+.copy-label {
+  position: absolute;
+  right: 27px;
+  padding: 0 14px;
+  background: var(--code-bg);
+  color: var(--code-label);
+  font-family: "Geist Mono", ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 20px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
 }
 
-.install pre,
-.usage pre {
-  background: transparent;
+.snippet:hover .copy-label,
+.copy:focus-visible .copy-label,
+.snippet[data-copied] .copy-label {
+  opacity: 1;
 }
 
-.install code,
-.usage code { font-size: 13px; }
+@media (prefers-reduced-motion: reduce) {
+  .copy-label { transition: none; }
+}
 
 @media (max-width: 720px) {
   main { padding: 32px 24px 64px; }

@@ -67,25 +67,32 @@ const afterMark = attachMarker(after, [], highlightStyle);
 
 for (const snippet of document.querySelectorAll<HTMLElement>(".snippet")) {
   const button = snippet.querySelector<HTMLButtonElement>(".copy");
+  const label = snippet.querySelector<HTMLElement>(".copy-label");
   const code = snippet.querySelector("code");
-  if (!button || !code) continue;
+  if (!button || !label || !code) continue;
   let reset = 0;
-  button.addEventListener("click", async () => {
+  const copy = async () => {
     const text = code.innerText.replace(/[ \t]+$/gm, "").replace(/\n$/, "");
     try {
       await navigator.clipboard.writeText(text);
     } catch {
       return;
     }
-    button.dataset.copied = "true";
-    button.dataset.state = "b";
+    snippet.dataset.copied = "true";
+    label.textContent = "Copied";
     button.setAttribute("aria-label", "Copied");
     window.clearTimeout(reset);
     reset = window.setTimeout(() => {
-      delete button.dataset.copied;
-      button.dataset.state = "a";
+      delete snippet.dataset.copied;
+      label.textContent = "Copy to clipboard";
       button.setAttribute("aria-label", "Copy code");
-    }, 2000);
+    }, 1500);
+  };
+  // A block copies from anywhere on it, unless the click ends a text selection.
+  snippet.addEventListener("click", (event) => {
+    const onButton = event.target instanceof Node && button.contains(event.target);
+    if (!onButton && getSelection()?.isCollapsed === false) return;
+    void copy();
   });
 }
 

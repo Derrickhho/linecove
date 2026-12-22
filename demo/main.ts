@@ -1,6 +1,9 @@
 import { inject } from "@vercel/analytics";
 import { attachMarker } from "../src/dom.ts";
 import { attachLiveSelection } from "../src/index.ts";
+import { mountLinecoveHero } from "./hero.tsx";
+
+mountLinecoveHero();
 
 // Initialize Vercel Web Analytics
 inject({

@@ -177,6 +177,10 @@ h2::after {
   margin-top: var(--header-gap);
 }
 
+.linecove-hero-slot {
+  margin-bottom: var(--section-gap);
+}
+
 .lede a,
 .links a {
   color: inherit;

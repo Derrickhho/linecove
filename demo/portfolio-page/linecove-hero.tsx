@@ -95,20 +95,13 @@ async function script(a: Act<S>) {
 }
 
 function subscribeToSiteTheme(onChange: () => void) {
-  const query = window.matchMedia("(prefers-color-scheme: dark)")
-  query.addEventListener("change", onChange)
   const observer = new MutationObserver(onChange)
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
-  return () => {
-    query.removeEventListener("change", onChange)
-    observer.disconnect()
-  }
+  return () => observer.disconnect()
 }
 
 function siteTheme(): "light" | "dark" {
-  const chosen = document.documentElement.dataset.theme
-  if (chosen === "light" || chosen === "dark") return chosen
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+  return document.documentElement.dataset.theme === "dark" ? "dark" : "light"
 }
 
 /** The portfolio frame: a 1100×460 slot the stage covers from the top left. */
@@ -155,7 +148,7 @@ function Scene({ s }: { s: S }) {
     <>
       <Camera focus={s.zoom ? focus : null} max={3.5} pad={24} duration={1200} feather={0}>
         <div ref={content} className="lc-content">
-          <Window url="linecove.deho.design" urlShape="pill" className="lc-window">
+          <Window url="deho.design/linecove" urlShape="pill" className="lc-window">
             <div className="lc-page">
               <div className="lc-title">Linecove</div>
               <div className="lc-meta">

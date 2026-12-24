@@ -46,11 +46,9 @@ for (const pane of [before, after]) {
   }
 }
 
-const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-
+// Light whatever the system setting (index.html sets it), until ⌘\ switches it.
 function isDark(): boolean {
-  const theme = document.documentElement.dataset.theme;
-  return theme ? theme === "dark" : systemDark.matches;
+  return document.documentElement.dataset.theme === "dark";
 }
 
 let selectedColorOption = colorOptions.find((option) => option.getAttribute("aria-selected") === "true") ?? colorOptions[0];
@@ -486,10 +484,10 @@ document.addEventListener("keydown", (event) => {
 
 function toggleTheme(): void {
   document.documentElement.dataset.theme = isDark() ? "light" : "dark";
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = isDark() ? "#0a0a0a" : "#fcfcfb";
   paintHighlightColor();
 }
 
-systemDark.addEventListener("change", paintHighlightColor);
 window.addEventListener("keydown", (event) => {
   if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey) return;
   if (event.key !== "\\" && event.code !== "Backslash") return;

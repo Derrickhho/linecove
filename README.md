@@ -73,7 +73,7 @@ const d = lineBoxesToPath(
 
 ## Demo
 
-The live demo is at [linecove.vercel.app](https://linecove.vercel.app).
+The live demo is at [deho.design/linecove](https://deho.design/linecove).
 
 ```sh
 npm install

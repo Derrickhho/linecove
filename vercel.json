@@ -2,5 +2,13 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "buildCommand": "vite build",
-  "outputDirectory": "demo/dist"
+  "outputDirectory": "demo/dist",
+  "redirects": [
+    {
+      "source": "/",
+      "has": [{ "type": "host", "value": "linecove.deho.design" }],
+      "destination": "https://deho.design/linecove",
+      "permanent": true
+    }
+  ]
 }
